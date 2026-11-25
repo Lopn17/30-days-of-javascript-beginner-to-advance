@@ -30,11 +30,12 @@ h1{
 
 .stats-panel{
     display: flex;
-    gap: 70px;
     margin: 10px;
+    justify-content: space-between;
     background-color: var(--stats-panel-col);
     padding: 10px 50px;
     border-radius: 9px;
+    width: 467px;
 }
 
 .stats{

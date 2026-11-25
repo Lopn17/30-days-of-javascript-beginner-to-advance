@@ -1,6 +1,7 @@
 const blocksContainer = document.querySelector('.block-container');
 const checkButton = document.getElementById('checkButton');
 const feedback = document.querySelector('.feedback-container');
+const timeLabel = document.querySelector('#timeLabel');
 
 function getRandomNum(min, max) {
     return Math.floor(Math.random() * (max - min+1)) + min;
@@ -13,10 +14,31 @@ function sortedArray(arr) {
 let totalBlocks = 7;
 let numRangeMin = 1;
 let numRangeMax = 15;
+let timeLimit = 40; // in seconds
+let timeRemaining;
 let numArray = [];
 let selectedIndex = null;
 
+let isPlaying = false;
 let isGameOver = false;
+
+// Setelah game over tile atau tombol gabisa dipencet
+function guardGame(action) {
+    return function(...args) {
+        // Guard Game Over
+        if (isGameOver) return;
+        action(...args);
+
+        // Guard Timer Game
+        if (!isPlaying) {
+            TimerFunction(timeLimit);
+            isPlaying = true;
+        }
+    }
+}
+
+// Inisialisasi Text Timer
+timeLabel.textContent = `${((timeLimit*10)/10).toFixed(1)}s`
 
 // 1. Inisialisasi data awal (hanya mengisi array, belum membuat elemen HTML)
 for (let i = 0; i < totalBlocks; i++) {
@@ -38,11 +60,7 @@ function renderBoard() {
             block.classList.add('selected');
         }
 
-        block.addEventListener('click', () =>{
-
-             if (isGameOver) {
-                return;
-            }
+        block.addEventListener('click', guardGame(() =>{
 
             // Kasus 1: Mengklik blok yang sama (batalkan pilihan)
             if (selectedIndex === i) {
@@ -62,7 +80,7 @@ function renderBoard() {
                 selectedIndex = null;
                 renderBoard();
             }
-        });
+        }));
 
         blocksContainer.append(block);
     });
@@ -75,24 +93,42 @@ function arrayMatch(arr1, arr2) {
     return arr1.every((value, index) => value === arr2[index]);
 }
 
-checkButton.addEventListener('click', ()=>{
+// Timer Function
+function TimerFunction(timeLimit) {
+    let secLeft = timeLimit*10;
+    const timer10 = setInterval(() =>{
+        timeRemaining = secLeft/10;
+        if(isGameOver) return; // if game over, timer stops
+        console.log((secLeft/10).toFixed(1));
+        let timeLeft = `${(secLeft/10).toFixed(1)}s`;
+        secLeft--;
+        timeLabel.textContent = timeLeft;
+        if (secLeft === 0) {
+            clearInterval(timer10);
+            console.log('done');
+            timeLabel.textContent = '0.0s';
+            isGameOver = true;
+            isPlaying = false;
+        }
+    }, 100);
+}
 
-     if (isGameOver) {
-        return;
-    }
+checkButton.addEventListener('click', guardGame(()=>{
 
     let filteredArr = sortedNumArray.filter((num, index) => num === numArray[index]); 
 
     feedback.className = 'feedback-container';
     if (arrayMatch(numArray, sortedNumArray)) {
+        timeSolved = (timeLimit-timeRemaining).toFixed(1);
         feedback.classList.add('correct');
-        feedback.textContent = `Correct!`;
+        feedback.textContent = `Correct! solved in ${timeSolved}s`;
         isGameOver = true;
+        isPlaying = false;
     } else {
         feedback.classList.add('incorrect');
         feedback.textContent = `Incorrect: ${filteredArr.length}/${sortedNumArray.length} correct position`;
-    }
-});
+}
+}));
 
 
 renderBoard();

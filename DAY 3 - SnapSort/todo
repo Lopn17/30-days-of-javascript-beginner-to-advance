@@ -1,0 +1,20 @@
+- when click the tile, timer starts
+
+// 1. Buat function pembungkusnya
+function guardGameOver(action) {
+  return function(...args) {
+    if (isGameOver) return;
+    action(...args);
+  };
+}
+
+// 2. Cara pakainya di event listener manapun:
+checkButton.addEventListener('click', guardGameOver(() => {
+  timer10Sec();
+  // ... sisa kode checkButton kamu
+}));
+
+// Contoh kalau nanti bikin button baru (misal: shuffleButton)
+shuffleButton.addEventListener('click', guardGameOver(() => {
+  // kode shuffle kamu langsung jalan kalau belum game over
+}));
