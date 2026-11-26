@@ -2,6 +2,7 @@ const blocksContainer = document.querySelector('.block-container');
 const checkButton = document.getElementById('checkButton');
 const feedback = document.querySelector('.feedback-container');
 const timeLabel = document.querySelector('#timeLabel');
+const scoreLabel = document.querySelector('#scoreLabel');
 
 function getRandomNum(min, max) {
     return Math.floor(Math.random() * (max - min+1)) + min;
@@ -18,6 +19,8 @@ let timeLimit = 40; // in seconds
 let timeRemaining = timeLimit;
 let numArray = [];
 let selectedIndex = null;
+let score;
+let bestScore;
 let timer10;
 
 let isPlaying = false;
@@ -44,17 +47,17 @@ let sortedNumArray = sortedArray(numArray);
 
 function renderBoard() {
     blocksContainer.innerHTML = '';
-
+    
     numArray.forEach((num, i) => {
         const block = document.createElement('button');
         block.classList.add('block-num');
         block.textContent = num;
-
+        
         // Jika indeks ini sedang dipilih, tambahkan class 'selected'
         if (selectedIndex === i) {
             block.classList.add('selected');
         }
-
+        
         block.addEventListener('click', guardGame(() =>{
 
             // Guard Timer Game
@@ -94,6 +97,11 @@ function arrayMatch(arr1, arr2) {
     return arr1.every((value, index) => value === arr2[index]);
 }
 
+function scoreCalc() {
+    score = Number((((timeRemaining*10)/(timeLimit*10))*1000).toFixed(0));
+    scoreLabel.textContent = `${score}`;
+}
+
 // Timer Function
 function TimerFunction(timeLimit) {
     let secLeft = timeLimit*10;
@@ -121,9 +129,9 @@ checkButton.addEventListener('click', guardGame(()=>{
     feedback.className = 'feedback-container';
     if (arrayMatch(numArray, sortedNumArray)) {
         timeSolved = (timeLimit-timeRemaining).toFixed(1);
-        console.log(timeLimit,' and ',timeRemaining,' = ',timeSolved);
         feedback.classList.add('correct');
         feedback.textContent = `Correct! solved in ${timeSolved}s`;
+        scoreCalc();
         isGameOver = true;
         isPlaying = false;
         if(isGameOver) {clearInterval(timer10); return;}

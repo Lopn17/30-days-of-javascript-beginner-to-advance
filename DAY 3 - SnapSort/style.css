@@ -35,7 +35,7 @@ h1{
     background-color: var(--stats-panel-col);
     padding: 10px 50px;
     border-radius: 9px;
-    width: 467px;
+    width: 500px;
 }
 
 .stats{
