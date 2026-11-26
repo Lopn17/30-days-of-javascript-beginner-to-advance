@@ -15,9 +15,10 @@ let totalBlocks = 7;
 let numRangeMin = 1;
 let numRangeMax = 15;
 let timeLimit = 40; // in seconds
-let timeRemaining;
+let timeRemaining = timeLimit;
 let numArray = [];
 let selectedIndex = null;
+let timer10;
 
 let isPlaying = false;
 let isGameOver = false;
@@ -28,12 +29,6 @@ function guardGame(action) {
         // Guard Game Over
         if (isGameOver) return;
         action(...args);
-
-        // Guard Timer Game
-        if (!isPlaying) {
-            TimerFunction(timeLimit);
-            isPlaying = true;
-        }
     }
 }
 
@@ -61,6 +56,12 @@ function renderBoard() {
         }
 
         block.addEventListener('click', guardGame(() =>{
+
+            // Guard Timer Game
+            if (!isPlaying) {
+                TimerFunction(timeLimit);
+                isPlaying = true;
+            }
 
             // Kasus 1: Mengklik blok yang sama (batalkan pilihan)
             if (selectedIndex === i) {
@@ -96,9 +97,9 @@ function arrayMatch(arr1, arr2) {
 // Timer Function
 function TimerFunction(timeLimit) {
     let secLeft = timeLimit*10;
-    const timer10 = setInterval(() =>{
+    timer10 = setInterval(() =>{
         timeRemaining = secLeft/10;
-        if(isGameOver) return; // if game over, timer stops
+        if(isGameOver) {clearInterval(timer10); return;}; // if game over, timer stops
         console.log((secLeft/10).toFixed(1));
         let timeLeft = `${(secLeft/10).toFixed(1)}s`;
         secLeft--;
@@ -120,10 +121,12 @@ checkButton.addEventListener('click', guardGame(()=>{
     feedback.className = 'feedback-container';
     if (arrayMatch(numArray, sortedNumArray)) {
         timeSolved = (timeLimit-timeRemaining).toFixed(1);
+        console.log(timeLimit,' and ',timeRemaining,' = ',timeSolved);
         feedback.classList.add('correct');
         feedback.textContent = `Correct! solved in ${timeSolved}s`;
         isGameOver = true;
         isPlaying = false;
+        if(isGameOver) {clearInterval(timer10); return;}
     } else {
         feedback.classList.add('incorrect');
         feedback.textContent = `Incorrect: ${filteredArr.length}/${sortedNumArray.length} correct position`;
